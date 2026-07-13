@@ -1,0 +1,787 @@
+/* Dieselpunk Style Variables */
+:root {
+    --bg-darker: #0c1119;
+    --bg-dark: #121b27;
+    --bg-panel: #1a2536;
+    --border-metal: #2d3b4e;
+    --brass: #b8860b;
+    --brass-glow: #e6b800;
+    --copper: #c87533;
+    --copper-glow: #e08e4f;
+    --blue-neon: #1886f4;
+    --blue-glow: #00bfff;
+    --aionian-fire: #00ffd0;
+    --aionian-glow: rgba(0, 255, 208, 0.4);
+    --text-light: #e3ebf5;
+    --text-muted: #8ba2bd;
+    --white: #ffffff;
+}
+
+/* Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-darker);
+    color: var(--text-light);
+    font-family: 'Scada', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    background-image:
+        radial-gradient(circle at 10% 20%, rgba(24, 134, 244, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(200, 117, 51, 0.05) 0%, transparent 40%);
+}
+
+/* Header Styles */
+.empire-header {
+    background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-dark) 100%);
+    border: 3px solid var(--border-metal);
+    border-bottom: 5px double var(--copper);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+}
+
+.empire-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--blue-neon), var(--aionian-fire), var(--copper));
+}
+
+.header-title-container {
+    text-align: center;
+    flex-grow: 1;
+}
+
+.header-title-container h1 {
+    font-family: 'Russo One', sans-serif;
+    font-size: 2.2rem;
+    color: var(--text-light);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(24, 134, 244, 0.4);
+}
+
+.header-title-container h2 {
+    font-family: 'Marcellus', serif;
+    font-size: 1.2rem;
+    color: var(--copper);
+    margin-top: 5px;
+    letter-spacing: 4px;
+}
+
+.subtitle-badge {
+    display: inline-block;
+    background: rgba(0, 255, 208, 0.1);
+    border: 1px solid var(--aionian-fire);
+    color: var(--aionian-fire);
+    font-size: 0.8rem;
+    padding: 3px 12px;
+    border-radius: 12px;
+    margin-top: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.header-decor {
+    font-size: 2rem;
+    color: var(--border-metal);
+    padding: 0 20px;
+}
+
+/* Layout Containers */
+.main-container {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 20px;
+    flex-grow: 1;
+}
+
+@media (max-width: 1200px) {
+    .main-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Panel Design */
+.panel {
+    background-color: var(--bg-panel);
+    border: 2px solid var(--border-metal);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.panel-header {
+    background-color: var(--bg-dark);
+    padding: 12px 18px;
+    border-bottom: 2px solid var(--border-metal);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid var(--blue-neon);
+}
+
+.center-panel .panel-header {
+    border-left-color: var(--copper);
+}
+
+.right-panel .panel-header {
+    border-left-color: var(--aionian-fire);
+}
+
+.panel-header h3 {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: var(--text-light);
+}
+
+.status-indicator {
+    font-size: 0.75rem;
+    background: rgba(139, 162, 189, 0.1);
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-metal);
+    font-weight: bold;
+}
+
+.status-indicator.active {
+    background: rgba(24, 134, 244, 0.15);
+    color: var(--blue-glow);
+    border-color: var(--blue-neon);
+}
+
+.panel-body {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.panel-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+/* Form Styles */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.form-group.full-width {
+    grid-column: span 2;
+}
+
+label {
+    font-size: 0.9rem;
+    color: var(--copper);
+    margin-bottom: 6px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+}
+
+.required {
+    color: #ff4d4d;
+    margin-left: 4px;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    color: var(--text-light);
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-family: 'Scada', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--blue-neon);
+    box-shadow: 0 0 8px rgba(24, 134, 244, 0.3);
+}
+
+.help-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* Laws List Styles */
+.laws-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    max-height: 450px;
+    margin-bottom: 20px;
+    padding-right: 5px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-metal);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--copper);
+}
+
+.law-item {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.law-item:hover {
+    border-color: var(--blue-neon);
+    background-color: rgba(24, 134, 244, 0.05);
+}
+
+.law-item.selected {
+    border-color: var(--aionian-fire);
+    background-color: rgba(0, 255, 208, 0.05);
+    box-shadow: inset 0 0 10px rgba(0, 255, 208, 0.1);
+}
+
+.law-category {
+    font-size: 0.75rem;
+    color: var(--copper);
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.law-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.law-checkbox {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--aionian-fire);
+}
+
+.law-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.law-content {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+/* Editable mode of laws */
+.law-edit-card {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.law-edit-card input,
+.law-edit-card textarea {
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+}
+
+/* Action Buttons */
+.btn {
+    padding: 10px 18px;
+    border-radius: 4px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--blue-neon) 0%, #1066c1 100%);
+    color: var(--white);
+    box-shadow: 0 4px 10px rgba(24, 134, 244, 0.3);
+}
+
+.btn-primary:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 4px 15px rgba(24, 134, 244, 0.5);
+}
+
+.btn-secondary {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    color: var(--text-light);
+}
+
+.btn-secondary:hover {
+    background-color: var(--border-metal);
+    border-color: var(--text-muted);
+}
+
+.btn-danger {
+    background: #ff4d4d;
+    color: var(--white);
+}
+
+.btn-danger:hover {
+    background: #ff3333;
+}
+
+.btn-discord {
+    background-color: #5865F2;
+    color: var(--white);
+    box-shadow: 0 4px 10px rgba(88, 101, 242, 0.3);
+}
+
+.btn-discord:hover {
+    background-color: #4752C4;
+    box-shadow: 0 4px 15px rgba(88, 101, 242, 0.5);
+}
+
+.btn-large {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 1.1rem;
+    border-radius: 6px;
+}
+
+.hide {
+    display: none !important;
+}
+
+/* Giant glowing button for launching tribunal */
+.tribunal-launch-zone {
+    margin-top: 25px;
+    position: relative;
+}
+
+.btn-glow {
+    background: linear-gradient(135deg, var(--copper) 0%, #8b4d1b 100%);
+    color: var(--white);
+    border: 2px solid var(--copper);
+    box-shadow: 0 4px 15px rgba(200, 117, 51, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-glow:hover {
+    border-color: var(--copper-glow);
+    box-shadow: 0 0 25px var(--copper);
+    transform: translateY(-2px);
+}
+
+.btn-content {
+    z-index: 2;
+    position: relative;
+}
+
+.fire-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    height: 120%;
+    background: radial-gradient(circle, var(--aionian-glow) 0%, transparent 60%);
+    transform: translate(-50%, -50%) scale(0.1);
+    transition: transform 0.5s ease;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.btn-glow:hover .fire-glow {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 1;
+}
+
+/* Loading and Processing state */
+.processing-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(18, 27, 39, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    text-align: center;
+    padding: 30px;
+}
+
+.steam-machine {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.gear {
+    font-size: 3.5rem;
+    position: absolute;
+    color: var(--copper);
+    animation: spin 6s infinite linear;
+    text-shadow: 0 0 10px rgba(200, 117, 51, 0.4);
+}
+
+.gear-one {
+    top: 10px;
+    left: -35px;
+}
+
+.gear-two {
+    bottom: 10px;
+    right: -35px;
+    animation-direction: reverse;
+    font-size: 2.5rem;
+    color: var(--brass);
+}
+
+.gear-three {
+    top: -20px;
+    right: -10px;
+    font-size: 2rem;
+    color: var(--border-metal);
+}
+
+.processing-overlay h3 {
+    font-family: 'Russo One', sans-serif;
+    color: var(--aionian-fire);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px var(--aionian-fire);
+}
+
+.processing-overlay p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    max-width: 320px;
+    line-height: 1.5;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Verdict Display / Imperial Scroll */
+.verdict-scroll-container {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.verdict-placeholder-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    color: var(--border-metal);
+    animation: float 4s ease-in-out infinite;
+}
+
+.verdict-placeholder-text h4 {
+    font-family: 'Russo One', sans-serif;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.verdict-placeholder-text p {
+    font-size: 0.85rem;
+    max-width: 250px;
+    line-height: 1.4;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* The Imperial Scroll Card */
+.verdict-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.scroll-content {
+    background-color: #faf4e8; /* Pale antique parchment paper */
+    color: #1a1a1a; /* Ink dark color */
+    border: 4px solid var(--brass);
+    border-radius: 4px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+    background-image:
+        radial-gradient(ellipse at 50% 50%, rgba(184, 134, 11, 0.05) 0%, transparent 80%),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.01) 2px, rgba(0, 0, 0, 0.01) 4px);
+}
+
+.scroll-content::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    margin: 5px;
+}
+
+pre#verdict-text {
+    font-family: 'Scada', sans-serif;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.45;
+    font-weight: 500;
+}
+
+/* Wax Seal decoration */
+.seal-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.imperial-seal {
+    width: 65px;
+    height: 65px;
+    background-color: #990000; /* Red wax seal */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transform: rotate(-10deg);
+    border: 3px dashed #b30000;
+    cursor: default;
+    user-select: none;
+}
+
+.seal-inner {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    width: 53px;
+    height: 53px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffd700;
+}
+
+.seal-star {
+    font-size: 0.7rem;
+}
+
+.seal-text {
+    font-family: 'Russo One', sans-serif;
+    font-size: 0.45rem;
+    letter-spacing: 1px;
+    line-height: 1;
+}
+
+.seal-text-sub {
+    font-size: 0.45rem;
+    letter-spacing: 0.5px;
+}
+
+.verdict-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* History / Cases Section */
+.history-section {
+    background-color: var(--bg-panel);
+    border: 2px solid var(--border-metal);
+    border-radius: 8px;
+    padding: 25px;
+    margin-top: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.section-title {
+    margin-bottom: 20px;
+}
+
+.section-title h3 {
+    font-family: 'Russo One', sans-serif;
+    color: var(--copper);
+    letter-spacing: 1px;
+    font-size: 1.1rem;
+}
+
+.divider {
+    height: 2px;
+    background: linear-gradient(90deg, var(--copper) 0%, transparent 100%);
+    margin-top: 8px;
+}
+
+.history-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 15px;
+}
+
+.case-card {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    border-radius: 6px;
+    padding: 15px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.case-card:hover {
+    border-color: var(--blue-neon);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(24, 134, 244, 0.15);
+}
+
+.case-card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.75rem;
+}
+
+.case-card-num {
+    color: var(--aionian-fire);
+    font-weight: bold;
+}
+
+.case-card-date {
+    color: var(--text-muted);
+}
+
+.case-card-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.case-card-accused {
+    color: #ff4d4d;
+}
+
+.case-card-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    max-height: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.loading-text {
+    color: var(--text-muted);
+    font-style: italic;
+    grid-column: span 3;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Footer Styles */
+.empire-footer {
+    text-align: center;
+    margin-top: 40px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border-metal);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.footer-sub {
+    font-size: 0.75rem;
+    color: var(--aionian-fire);
+    margin-top: 6px;
+}

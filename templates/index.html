@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Императорский ИИ-Трибунал Ирновии</title>
+    <!-- Importing a beautiful display font and sans-serif font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Russo+One&family=Scada:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header with Empire branding and Title -->
+    <header class="empire-header">
+        <div class="header-decor left-decor">⚙️ ⚔️</div>
+        <div class="header-title-container">
+            <h1>ВЕРХОВНЫЙ ИИ-ТРИБУНАЛ</h1>
+            <h2>ВЕЛИКОГО ЦАРСТВА ИРНОВИЯ</h2>
+            <div class="subtitle-badge">ДИКТАТУРА ЭФФЕКТИВНОСТИ • МЕРИТОКРАТИЯ</div>
+        </div>
+        <div class="header-decor right-decor">⚔️ ⚙️</div>
+    </header>
+
+    <div class="main-container">
+        <!-- LEFT PANEL: Law Registry & Editor -->
+        <aside class="panel left-panel">
+            <div class="panel-header">
+                <h3>📜 СВОД ЗАКОНОВ ИРНОВИИ</h3>
+                <span class="status-indicator active">АРХИВ КАНЦЕЛЯРИИ</span>
+            </div>
+
+            <div class="panel-body">
+                <p class="panel-desc">Выберите статьи, применимые к текущему судебному процессу. Вы также можете изменить текст законов или добавить свои правила прямо здесь.</p>
+
+                <div id="laws-container" class="laws-list">
+                    <!-- Dynamic laws list -->
+                    <div class="loading-text">Раскочегаривание архивов...</div>
+                </div>
+
+                <div class="laws-actions">
+                    <button id="btn-edit-laws" class="btn btn-secondary">🛠️ Редактировать свод законов</button>
+                    <button id="btn-save-laws" class="btn btn-primary hide">💾 Сохранить изменения в архив</button>
+                    <button id="btn-cancel-laws" class="btn btn-danger hide">Отмена</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER PANEL: Courtroom Form -->
+        <main class="panel center-panel">
+            <div class="panel-header">
+                <h3>⚖️ ЗАЛ СУДЕБНЫХ ЗАСЕДАНИЙ</h3>
+                <span class="status-indicator active">ПРИЕМ ИСКОВ</span>
+            </div>
+
+            <div class="panel-body">
+                <form id="court-form">
+                    <div class="api-key-container">
+                        <label for="api-key">Ключ Gemini API (необязательно, для бесплатной ИИ-модели):</label>
+                        <input type="password" id="api-key" placeholder="Введите ключ или оставьте пустым для локального ИИ..." autocomplete="off">
+                        <small class="help-text">Если оставить пустым, судебное решение сгенерирует встроенный локальный «Стальной Арбитр».</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="plaintiff">👤 Истец (Обвинитель / Заявитель):</label>
+                            <input type="text" id="plaintiff" placeholder="Оставьте пустым для Канцелярии Царя...">
+                        </div>
+                        <div class="form-group">
+                            <label for="defendant">🔴 Ответчик (Подсудимый): <span class="required">*</span></label>
+                            <input type="text" id="defendant" required placeholder="Имя подсудимого игрока...">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="prosecutor">⚔️ Прокурор (необязательно):</label>
+                            <input type="text" id="prosecutor" placeholder="Имя обвинителя (если есть)...">
+                            <small class="help-text">Если нет, ИИ выступит в роли гособвинения.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="advocate">🛡️ Адвокат / Защитник (необязательно):</label>
+                            <input type="text" id="advocate" placeholder="Имя защитника (если есть)...">
+                            <small class="help-text">Если нет, ИИ сам учтет оправдания.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="details">📝 Материалы дела & Представленные улики: <span class="required">*</span></label>
+                        <textarea id="details" rows="7" required placeholder="Опишите, что произошло. Приведите скриншоты, логи сундуков, вырезки из чата, показания свидетелей..."></textarea>
+                    </div>
+
+                    <div class="tribunal-launch-zone">
+                        <button type="submit" id="btn-launch-tribunal" class="btn btn-large btn-glow">
+                            <span class="btn-content">⚙️ ЗАПУСТИТЬ ТРИБУНАЛ ⚙️</span>
+                            <div class="fire-glow"></div>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Processing overlay -->
+                <div id="tribunal-processing" class="processing-overlay hide">
+                    <div class="steam-machine">
+                        <div class="gear gear-one">⚙️</div>
+                        <div class="gear gear-two">⚙️</div>
+                        <div class="gear gear-three">⚙️</div>
+                    </div>
+                    <h3>ТРИБУНАЛ В ПРОЦЕССЕ...</h3>
+                    <p>Стальной Арбитр раздувает котлы Аионийского Огня и сверяет шестеренки законов с материалами обвинения!</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANEL: Verdict Scroll -->
+        <aside class="panel right-panel">
+            <div class="panel-header">
+                <h3>📜 СВИТОК ПРИГОВОРА</h3>
+                <span class="status-indicator">ГОТОВ К ПЕЧАТИ</span>
+            </div>
+
+            <div class="panel-body verdict-scroll-container">
+                <div id="verdict-placeholder" class="verdict-placeholder-text">
+                    <div class="empty-icon">⚖️</div>
+                    <h4>Ожидание судебного процесса</h4>
+                    <p>Заполните материалы дела, выберите статьи закона и запустите Трибунал. Стальной Арбитр вынесет здесь свой окончательный приговор.</p>
+                </div>
+
+                <div id="verdict-scroll" class="verdict-scroll hide">
+                    <!-- Imperial design scroll container -->
+                    <div class="scroll-content">
+                        <pre id="verdict-text"></pre>
+                        <div class="seal-container">
+                            <div class="imperial-seal">
+                                <div class="seal-inner">
+                                    <div class="seal-star">★</div>
+                                    <div class="seal-text">ТРИБУНАЛ</div>
+                                    <div class="seal-text-sub">ИРНОВИЯ</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="verdict-actions">
+                        <button id="btn-copy-discord" class="btn btn-discord">🎮 Скопировать для Discord</button>
+                        <button id="btn-download-txt" class="btn btn-secondary">💾 Скачать текстовый вердикт</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- HISTORY / RECENT CASES SECTION -->
+    <section class="history-section">
+        <div class="section-title">
+            <h3>📑 КНИГА СУДЕБНЫХ ПРЕЦЕДЕНТОВ (ИСТОРИЯ СУДОВ)</h3>
+            <div class="divider"></div>
+        </div>
+        <div id="cases-history-list" class="history-list">
+            <div class="loading-text">Распаковка старых архивов...</div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="empire-footer">
+        <p>© 2026 Царство Ирновия. Разработано по велению Его Величества Царя Артёма из Династии Артемл.</p>
+        <p class="footer-sub">Система работает на ИИ-движках бесплатно во славу Казны Ирновии.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
