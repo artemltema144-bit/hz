@@ -1,5 +1,39 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // State management
+    // Default Laws Initializer
+    const DEFAULT_LAWS = [
+        {
+            "id": "const_1",
+            "category": "Конституция Ирновии",
+            "title": "Статья 1. О верности Династии Артемл",
+            "content": "Всякая власть в Ирновии исходит от Творца Кара и легитимно олицетворяется Царем из священной династии Артемл. Деяния, направленные на узурпацию власти, саботаж царских указов или прославление свергнутых Вождей, караются разжалованием в Индексе Эффективности и пожизненными работами."
+        },
+        {
+            "id": "mil_1",
+            "category": "Военный и Казачий Устав",
+            "title": "Статья 5. О защите Аионийского Огня",
+            "content": "Аионийский Огонь является стратегическим достоянием Империи. Незаконная добыча, контрабанда, умышленная порча котлов или продажа топлива чужеземцам (особенно агентам Северного Края) приравнивается к государственной измене. Наказание: полная конфискация имущества, пожизненное изгнание или бессрочные работы в плавильных цехах."
+        },
+        {
+            "id": "civil_1",
+            "category": "Гражданский кодекс",
+            "title": "Статья 12. О меритократии и праве на труд",
+            "content": "Каждый гражданин Ирновии обязан вносить вклад в общее благосостояние. Продвижение по службе, получение чинов и распределение жилья происходят строго на основе Индекса Эффективности. Клевета на государственные институты, тунеядство и умышленный саботаж производства влекут за собой принудительные работы и ограничение гражданских прав."
+        },
+        {
+            "id": "property_1",
+            "category": "Земельное право",
+            "title": "Статья 18. О неприкосновенности недвижимости",
+            "content": "Сделки с недвижимостью должны быть официально зарегистрированы в реестре Ирновии. Незаконное проникновение в чужие владения, рейдерский захват жилья, порча имущества граждан или государственных зданий караются штрафом в тройном размере нанесенного ущерба и исправительными работами."
+        },
+        {
+            "id": "anti_esp_1",
+            "category": "Государственная безопасность",
+            "title": "Статья 33. О борьбе со шпионажем",
+            "content": "Сотрудничество с оккупационным режимом Северного Края (СК), содействие аннексии городов Гатчина и Назария, передача военных секретов или распространение пораженческих настроений караются немедленным трибуналом, лишением гражданства и пожизненным заключением в казематах Ирновии."
+        }
+    ];
+
+    // State management using localStorage
     let lawsData = [];
     let casesData = [];
     let isEditingLaws = false;
@@ -29,61 +63,214 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputDetails = document.getElementById('details');
     const inputApiKey = document.getElementById('api-key');
 
-    // --- API Interactions ---
-
-    // Fetch laws from backend
-    async function fetchLaws() {
-        try {
-            const res = await fetch('/api/laws');
-            if (res.ok) {
-                lawsData = await res.json();
-                renderLaws();
-            } else {
-                lawsContainer.innerHTML = '<div class="loading-text">Не удалось загрузить архив законов...</div>';
+    // Load from LocalStorage
+    function loadLawsFromStorage() {
+        const stored = localStorage.getItem('irnovia_laws');
+        if (stored) {
+            try {
+                lawsData = JSON.parse(stored);
+            } catch (e) {
+                lawsData = [...DEFAULT_LAWS];
             }
-        } catch (err) {
-            console.error('Error fetching laws:', err);
-            lawsContainer.innerHTML = '<div class="loading-text">Произошел сбой при получении законов.</div>';
+        } else {
+            lawsData = [...DEFAULT_LAWS];
+            localStorage.setItem('irnovia_laws', JSON.stringify(lawsData));
         }
+        renderLaws();
     }
 
-    // Save laws to backend
-    async function saveLawsToServer(updatedLaws) {
+    function saveLawsToStorage(updatedLaws) {
+        lawsData = updatedLaws;
+        localStorage.setItem('irnovia_laws', JSON.stringify(updatedLaws));
+        alert('Свод законов успешно обновлен в архивах!');
+        isEditingLaws = false;
+        toggleLawEditButtons();
+        renderLaws();
+    }
+
+    function loadCasesFromStorage() {
+        const stored = localStorage.getItem('irnovia_cases');
+        if (stored) {
+            try {
+                casesData = JSON.parse(stored);
+            } catch (e) {
+                casesData = [];
+            }
+        } else {
+            casesData = [];
+        }
+        renderCases();
+    }
+
+    function saveCaseToStorage(newCase) {
+        casesData.unshift(newCase);
+        localStorage.setItem('irnovia_cases', JSON.stringify(casesData));
+        renderCases();
+    }
+
+    // --- Local Atmospheric Verdict Generator (Rule-based Fallback) ---
+    function generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles) {
+        const now = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+        const lawsStr = selectedLawsTitles.length > 0 ? selectedLawsTitles.join(", ") : "Общие принципы Ирновийской Меритократии";
+
+        let guilty = true;
+        let fineVal = 1500;
+        let punishment = "Принудительные работы по выработке Аионийского Огня сроком на 30 дней.";
+
+        const detailsLower = details.toLowerCase();
+        if (detailsLower.includes("не виновен") || detailsLower.includes("оправдать")) {
+            guilty = false;
+            punishment = "Полное оправдание с восстановлением всех меритократических прав.";
+        } else if (detailsLower.includes("краж") || detailsLower.includes("украл")) {
+            fineVal = 5000;
+            punishment = `Конфискация похищенного, штраф в размере ${fineVal} золотых рублей в казну и 15 дней очистки котлов паровых турбин.`;
+        } else if (detailsLower.includes("северн") || detailsLower.includes("ск") || detailsLower.includes("шпион")) {
+            fineVal = 15000;
+            punishment = `Лишение гражданского статуса, понижение Индекса Эффективности до нуля, штраф ${fineVal} золотых рублей и пожизненное заключение в казематах крепости Назария после её деоккупации.`;
+        } else if (detailsLower.includes("недвиж") || detailsLower.includes("дом") || detailsLower.includes("квартир")) {
+            fineVal = 3000;
+            punishment = `Аннулирование незаконной сделки, штраф ${fineVal} золотых рублей и восстановление прав законного владельца.`;
+        }
+
+        let prosecutionText = "";
+        if (prosecutor) {
+            prosecutionText = `\nЗаслушав суровые и справедливые обвинения Государственного Прокурора ${prosecutor}, настаивавшего на строгом соблюдении законов Ирновии,`;
+        } else {
+            prosecutionText = "\nПоскольку Государственный Прокурор не явился на заседание, Императорский Трибунал самостоятельно принял на себя роль государственного обвинителя во имя стабильности Державы,";
+        }
+
+        let advocacyText = "";
+        if (advocate) {
+            advocacyText = `\nПринимая во внимание аргументы Защитника (Адвоката) ${advocate}, который пытался воззвать к милосердию Царя и меритократическим смягчающим обстоятельствам,`;
+        } else {
+            advocacyText = "\nПоскольку защита обвиняемому предоставлена не была (адвокат отсутствует), Трибунал с особой тщательностью изучил личное дело подсудимого, дабы не допустить ущемления прав верного подданного,";
+        }
+
+        const verdictStatus = guilty ? "ОСУЖДЕН" : "ОПРАВДАН";
+        const verdictId = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+        return `ИМЕНЕМ ЕГО ВЕЛИЧЕСТВА ЦАРЯ АРТЁМА
+ВЕРХОВНЫЙ ТРИБУНАЛ ЦАРСТВА ИРНОВИЯ
+Официальный Вердикт №${verdictId} от ${now}
+
+Председательствующий: ИИ-Автоматон «Стальной Арбитр»
+Истец: ${plaintiff ? plaintiff : 'Государственная Канцелярия'}
+Ответчик (Обвиняемый): ${defendant}
+
+---------------------------------------------------------
+I. ВВОДНАЯ ЧАСТЬ
+---------------------------------------------------------
+Императорский Трибунал в составе Председательствующего ИИ-Автоматона «Стальной Арбитр», при содействии Канцелярии Царя Артёма, рассмотрел в открытом заседании дело гражданина ${defendant} по обвинению в деяниях, подрывающих устои Ирновийской Меритократии.${prosecutionText}${advocacyText}
+
+---------------------------------------------------------
+II. УСТАНОВЛЕННЫЕ ОБСТОЯТЕЛЬСТВА ДЕЛА
+---------------------------------------------------------
+В ходе расследования и изучения представленных улик было установлено следующее:
+${details}
+
+При этом обвиняемый нарушил или поставил под угрозу нормы следующих узаконений Ирновии:
+-> ${lawsStr}
+
+---------------------------------------------------------
+III. ПРАВОВАЯ КВАЛИФИКАЦИЯ И МОТИВИРОВОЧНАЯ ЧАСТЬ
+---------------------------------------------------------
+Ирновия зиждется на Диктатуре Эффективности и нерушимости государственных устоев. Аионийский Огонь, казачья честь и верность Царю Артему — три столпа, на которых стоит наш мир перед лицом постоянной угрозы со стороны Северного Края.
+
+${guilty ? "Изучив все материалы, Трибунал пришел к выводу, что действия обвиняемого носят умышленный характер и наносят прямой ущерб величию и экономике Державы. Попытки оправдать деструктивные действия несостоятельны." : "Тщательно взвесив доказательства, Трибунал не обнаружил злого умысла в действиях подсудимого. Обвинения признаны необоснованными или продиктованными недоразумением."}
+
+---------------------------------------------------------
+IV. РЕЗОЛЮТИВНАЯ ЧАСТЬ (ПРИГОВОР)
+---------------------------------------------------------
+На основании вышеизложенного, руководствуясь идеалами Меритократии и волей Его Величества Царя Артёма, Верховный Трибунал ПОСТАНОВЛЯЕТ:
+
+1. Признать гражданина ${defendant} ${verdictStatus} по всем пунктам обвинения.
+2. Назначить следующее наказание / меру воздействия:
+   >> ${punishment}
+3. Поручить Атаманам Синих Шаровар проконтролировать исполнение данного приговора.
+4. Данное решение является окончательным, обжалованию подлежит только лично Царю Артёму.
+
+Слава Ирновии! Слава Царю!
+[М.П. Печать Верховного Трибунала]
+`;
+    }
+
+    // --- Gemini AI Request ---
+    async function generateLlmVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles, apiKey) {
+        const lawsStr = selectedLawsTitles.length > 0 ? selectedLawsTitles.map(l => `- ${l}`).join("\n") : "Общие принципы Ирновийской Меритократии";
+
+        const sysInstruction = `Ты — Верховный Судья Ирновии, высокотехнологичный и преданный Царю Артёму ИИ-Автоматон по имени «Стальной Арбитр».
+Твоя речь величественна, строга, наполнена терминами дизельпанка, паропанка, милитаризма и меритократии.
+Ты постоянно упоминаешь идеалы Ирновии: Диктатуру Эффективности, Аионийский Огонь, казаков в Синих Шароварах, Творца Кара, верность Царю Артёму (из династии Артемл).
+Ты непримирим к шпионам Северного Края (СК), которые оккупировали наши города Гатчину и Назарию, и презираешь любое воровство или предательство.
+
+Если прокурор указан, ты должен упомянуть его вклад в суде. Если прокурор отсутствует, ты берешь на себя роль государственного обвинения во имя царя.
+Если адвокат указан, ты вежливо, но строго анализируешь его аргументы защиты. Если адвоката нет, ты заявляешь, что судишь с максимальной объективностью на основе улик, не ущемляя права подданного.
+
+Твой вердикт должен быть оформлен строго по следующей структуре в величественном стиле:
+ИМЕНЕМ ЕГО ВЕЛИЧЕСТВА ЦАРЯ АРТЁМА
+ВЕРХОВНЫЙ ТРИБУНАЛ ЦАРСТВА ИРНОВИЯ
+Официальный Вердикт №[СГЕНЕРИРУЙ УНИКАЛЬНЫЙ КОД] от [ТЕКУЩАЯ ДАТА]
+
+Председательствующий: ИИ-Автоматон «Стальной Арбитр»
+Истец: [Имя Истца]
+Ответчик (Обвиняемый): [Имя Ответчика]
+
+I. ВВОДНАЯ ЧАСТЬ
+...
+II. УСТАНОВЛЕННЫЕ ОБСТОЯТЕЛЬСТВА ДЕЛА
+...
+III. ПРАВОВАЯ КВАЛИФИКАЦИЯ И МОТИВИРОВОЧНАЯ ЧАСТЬ
+...
+IV. РЕЗОЛЮТИВНАЯ ЧАСТЬ (ПРИГОВОР)
+...
+Слава Ирновии! Слава Царю!
+[М.П. Печать Верховного Трибунала]
+
+Пиши исключительно на русском языке, эмоционально, глубоко и атмосферно.`;
+
+        const prompt = `
+Рассмотри следующее судебное дело:
+Истец: ${plaintiff ? plaintiff : 'Государственная Канцелярия'}
+Ответчик (Обвиняемый): ${defendant}
+Прокурор: ${prosecutor ? prosecutor : 'ОТСУТСТВУЕТ'}
+Адвокат: ${advocate ? advocate : 'ОТСУТСТВУЕТ'}
+
+Суть дела и представленные улики:
+${details}
+
+Применимые законы Ирновии:
+${lawsStr}
+
+Вынеси справедливый приговор (вердикт) на основе этих данных согласно своей системной роли.
+`;
+
         try {
-            const res = await fetch('/api/laws', {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+            const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(updatedLaws)
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{ text: `${sysInstruction}\n\n${prompt}` }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.3,
+                        topP: 0.95,
+                        maxOutputTokens: 2048
+                    }
+                })
             });
-            if (res.ok) {
-                const data = await res.json();
-                alert(data.message || 'Свод законов успешно обновлен!');
-                lawsData = updatedLaws;
-                isEditingLaws = false;
-                toggleLawEditButtons();
-                renderLaws();
-            } else {
-                alert('Не удалось обновить законы в архиве Канцелярии.');
-            }
-        } catch (err) {
-            console.error('Error saving laws:', err);
-            alert('Сбой при сохранении законов.');
-        }
-    }
 
-    // Fetch case history
-    async function fetchCases() {
-        try {
-            const res = await fetch('/api/cases');
-            if (res.ok) {
-                casesData = await res.json();
-                renderCases();
+            if (response.ok) {
+                const resJson = await response.json();
+                const verdictText = resJson.candidates[0].content.parts[0].text;
+                return verdictText;
             } else {
-                casesHistoryList.innerHTML = '<div class="loading-text">Не удалось загрузить Книгу Прецедентов...</div>';
+                const status = response.status;
+                return generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles) + `\n\n[Примечание Канцелярии: Внешний ИИ-запрос завершился с кодом ${status}, задействованы локальные шестеренки «Стального Арбитра»]`;
             }
         } catch (err) {
-            console.error('Error fetching cases:', err);
-            casesHistoryList.innerHTML = '<div class="loading-text">Сбой при загрузке истории дел.</div>';
+            return generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles) + `\n\n[Примечание Канцелярии: Сбой связи с ИИ (${err.message}), задействован резервный генератор приговоров]`;
         }
     }
 
@@ -249,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCancelLaws.addEventListener('click', () => {
         isEditingLaws = false;
         toggleLawEditButtons();
-        fetchLaws(); // Re-fetch to discard edits
+        loadLawsFromStorage(); // Re-fetch from localStorage to discard edits
     });
 
     // Save edited laws
@@ -277,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        saveLawsToServer(editedLaws);
+        saveLawsToStorage(editedLaws);
     });
 
     // Handle Tribunal Launch Form Submission
@@ -298,58 +485,65 @@ document.addEventListener('DOMContentLoaded', () => {
         tribunalProcessing.classList.remove('hide');
         btnLaunchTribunal.disabled = true;
 
-        const requestData = {
+        const plaintiff = inputPlaintiff.value.trim();
+        const prosecutor = inputProsecutor.value.trim();
+        const advocate = inputAdvocate.value.trim();
+        const apiKey = inputApiKey.value.trim();
+
+        // Retrieve selected laws titles/categories
+        const selectedLawsTitles = [];
+        lawsData.forEach(l => {
+            if (selectedLawIds.includes(l.id)) {
+                selectedLawsTitles.push(`${l.title} (${l.category})`);
+            }
+        });
+
+        let verdict = '';
+        if (apiKey) {
+            verdict = await generateLlmVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles, apiKey);
+        } else {
+            // Simulated minimal loading delay for atmosphere
+            await new Promise(r => setTimeout(r, 800));
+            verdict = generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles);
+        }
+
+        displayVerdict(verdict);
+
+        // Save case
+        const now = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+        const newCase = {
+            id: Math.random().toString(36).substring(2, 10).toUpperCase(),
+            date: now,
             defendant,
-            plaintiff: inputPlaintiff.value.trim(),
-            prosecutor: inputProsecutor.value.trim(),
-            advocate: inputAdvocate.value.trim(),
+            plaintiff: plaintiff ? plaintiff : "Государственная Канцелярия",
+            prosecutor: prosecutor ? prosecutor : null,
+            advocate: advocate ? advocate : null,
             details,
-            laws: selectedLawIds,
-            apiKey: inputApiKey.value.trim()
+            verdict
         };
 
-        try {
-            const res = await fetch('/api/cases', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestData)
-            });
+        saveCaseToStorage(newCase);
 
-            if (res.ok) {
-                const caseResult = await res.json();
-                displayVerdict(caseResult.verdict);
+        // Clear input form but keep API key
+        inputDefendant.value = '';
+        inputPlaintiff.value = '';
+        inputProsecutor.value = '';
+        inputAdvocate.value = '';
+        inputDetails.value = '';
 
-                // Refresh case history list
-                await fetchCases();
+        // Deselect selected laws
+        document.querySelectorAll('.law-item.selected').forEach(div => {
+            div.classList.remove('selected');
+            div.querySelector('.law-checkbox').checked = false;
+        });
 
-                // Clear input form but keep API key
-                inputDefendant.value = '';
-                inputPlaintiff.value = '';
-                inputProsecutor.value = '';
-                inputAdvocate.value = '';
-                inputDetails.value = '';
-
-                // Deselect selected laws
-                document.querySelectorAll('.law-item.selected').forEach(div => {
-                    div.classList.remove('selected');
-                    div.querySelector('.law-checkbox').checked = false;
-                });
-
-                // Scroll right panel into view on mobile
-                if (window.innerWidth <= 1200) {
-                    document.querySelector('.right-panel').scrollIntoView({ behavior: 'smooth' });
-                }
-            } else {
-                const errData = await res.json();
-                alert('Ошибка трибунала: ' + (errData.error || 'Непредвиденный сбой'));
-            }
-        } catch (err) {
-            console.error('Error submitting case:', err);
-            alert('Ошибка связи с канцелярией трибунала. Проверьте запуск сервера.');
-        } finally {
-            tribunalProcessing.classList.add('hide');
-            btnLaunchTribunal.disabled = false;
+        // Scroll right panel into view on mobile
+        if (window.innerWidth <= 1200) {
+            document.querySelector('.right-panel').scrollIntoView({ behavior: 'smooth' });
         }
+
+        tribunalProcessing.classList.add('hide');
+        btnLaunchTribunal.disabled = false;
     });
 
     // Discord Markdown Copy
@@ -399,6 +593,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Init ---
-    fetchLaws();
-    fetchCases();
+    loadLawsFromStorage();
+    loadCasesFromStorage();
 });
