@@ -194,7 +194,7 @@ IV. РЕЗОЛЮТИВНАЯ ЧАСТЬ (ПРИГОВОР)
 `;
     }
 
-    // --- Gemini AI Request ---
+    // --- Gemini AI Request (with Fallback Chain for ultimate reliability) ---
     async function generateLlmVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles, apiKey) {
         const lawsStr = selectedLawsTitles.length > 0 ? selectedLawsTitles.map(l => `- ${l}`).join("\n") : "Общие принципы Ирновийской Меритократии";
 
@@ -233,7 +233,7 @@ IV. РЕЗОЛЮТИВНАЯ ЧАСТЬ (ПРИГОВОР)
 Истец: ${plaintiff ? plaintiff : 'Государственная Канцелярия'}
 Ответчик (Обвиняемый): ${defendant}
 Прокурор: ${prosecutor ? prosecutor : 'ОТСУТСТВУЕТ'}
-Адвокат: ${advocate ? advocate : 'ОТСУТСТВУЕТ'}
+Advocate: ${advocate ? advocate : 'ОТСУТСТВУЕТ'}
 
 Суть дела и представленные улики:
 ${details}
@@ -244,34 +244,61 @@ ${lawsStr}
 Вынеси справедливый приговор (вердикт) на основе этих данных согласно своей системной роли.
 `;
 
-        try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: `${sysInstruction}\n\n${prompt}` }]
-                    }],
-                    generationConfig: {
-                        temperature: 0.3,
-                        topP: 0.95,
-                        maxOutputTokens: 2048
-                    }
-                })
-            });
+        // Correct, existing, active models
+        const modelsToTry = [
+            'gemini-2.0-flash',
+            'gemini-1.5-flash',
+            'gemini-1.5-pro'
+        ];
 
-            if (response.ok) {
-                const resJson = await response.json();
-                const verdictText = resJson.candidates[0].content.parts[0].text;
-                return verdictText;
-            } else {
-                const status = response.status;
-                return generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles) + `\n\n[Примечание Канцелярии: Внешний ИИ-запрос завершился с кодом ${status}, задействованы локальные шестеренки «Стального Арбитра»]`;
+        let lastError = null;
+        let isQuotaExceeded = false;
+
+        for (const modelName of modelsToTry) {
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: `${sysInstruction}\n\n${prompt}` }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.3,
+                            topP: 0.95,
+                            maxOutputTokens: 2048
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    const resJson = await response.json();
+                    if (resJson.candidates && resJson.candidates[0] && resJson.candidates[0].content && resJson.candidates[0].content.parts[0]) {
+                        return resJson.candidates[0].content.parts[0].text;
+                    }
+                } else {
+                    const errorJson = await response.json().catch(() => ({}));
+                    const msg = (errorJson.error && errorJson.error.message) || '';
+                    if (msg.includes("quota") || msg.includes("Quota") || response.status === 429) {
+                        isQuotaExceeded = true;
+                    }
+                    lastError = `Model ${modelName} returned status ${response.status}: ${msg}`;
+                }
+            } catch (err) {
+                lastError = `Model ${modelName} fetch error: ${err.message}`;
             }
-        } catch (err) {
-            return generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles) + `\n\n[Примечание Канцелярии: Сбой связи с ИИ (${err.message}), задействован резервный генератор приговоров]`;
         }
+
+        // Detailed help context if quota exceeded or offline
+        let explanation = "";
+        if (isQuotaExceeded) {
+            explanation = `\n\n[Предупреждение Канцелярии: На вашем бесплатном ключе Google Gemini закончился суточный лимит запросов (Quota Exceeded)! Пожалуйста, создайте новый ключ в Google AI Studio или подождите сброса лимитов. Задействован резервный генератор «Стального Арбитра»]`;
+        } else {
+            explanation = `\n\n[Предупреждение Канцелярии: Все современные ИИ-модели Google (включая Gemini 2.0-flash, 1.5-flash, 1.5-pro) вернули ошибку или недоступны. Ошибка: ${lastError}. Задействован шестереночный резервный генератор Ирновии]`;
+        }
+
+        return generateLocalVerdict(defendant, plaintiff, prosecutor, advocate, details, selectedLawsTitles) + explanation;
     }
 
     // --- Render Functions ---
