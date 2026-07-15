@@ -105,14 +105,99 @@ body {
 
 /* Layout Containers */
 .main-container {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Tabs Navigation */
+.tabs-navigation {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    border: 2px solid var(--border-metal);
+    padding: 12px 20px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+}
+
+.tab-btn:hover {
+    color: var(--text-light);
+    border-color: var(--blue-neon);
+    box-shadow: 0 0 10px rgba(24, 134, 244, 0.2);
+}
+
+.tab-btn.active {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--blue-neon) 0%, #1066c1 100%);
+    border-color: var(--blue-neon);
+    box-shadow: 0 0 15px rgba(24, 134, 244, 0.4);
+}
+
+.tab-btn.admin-tab {
+    border-color: var(--brass);
+    color: var(--brass);
+}
+
+.tab-btn.admin-tab:hover {
+    color: var(--brass-glow);
+    border-color: var(--brass-glow);
+    box-shadow: 0 0 10px rgba(184, 134, 11, 0.3);
+}
+
+.tab-btn.admin-tab.active {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--brass) 0%, #8b6508 100%);
+    border-color: var(--brass-glow);
+    box-shadow: 0 0 15px rgba(184, 134, 11, 0.5);
+}
+
+/* Tab contents hiding and layouts */
+.tab-content {
+    display: none;
+    flex-grow: 1;
+}
+
+.tab-content.active-content {
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Split and Three Panel Layouts */
+.split-layout {
     display: grid;
-    grid-template-columns: 1fr 1.3fr 1fr;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+    flex-grow: 1;
+}
+
+.three-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
     gap: 20px;
     flex-grow: 1;
 }
 
 @media (max-width: 1200px) {
-    .main-container {
+    .split-layout,
+    .three-panel-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -283,6 +368,7 @@ textarea:focus {
     transition: all 0.2s ease;
     cursor: pointer;
     position: relative;
+    user-select: none;
 }
 
 .law-item:hover {
@@ -681,6 +767,123 @@ pre#verdict-text {
     padding: 25px;
     margin-top: 25px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* Extra Admin Panel Styles */
+.admin-left-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-subsection-title {
+    font-family: 'Russo One', sans-serif;
+    color: var(--copper);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.admin-pending-list,
+.admin-laws-list {
+    max-height: 250px !important;
+    overflow-y: auto;
+}
+
+.laws-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.api-key-container {
+    margin-bottom: 20px;
+}
+
+.compiled-case-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    padding: 15px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.compiled-case-box p {
+    margin-bottom: 8px;
+}
+
+.brief-desc {
+    font-style: italic;
+    color: var(--text-muted);
+    background: var(--bg-darker);
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 5px;
+    white-space: pre-wrap;
+}
+
+.pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 450px;
+    overflow-y: auto;
+}
+
+.pending-queue-card {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-metal);
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pending-queue-card:hover {
+    border-color: var(--blue-neon);
+    background-color: rgba(24, 134, 244, 0.05);
+}
+
+.pending-queue-card.active {
+    border-color: var(--brass-glow);
+    background-color: rgba(184, 134, 11, 0.05);
+    box-shadow: inset 0 0 10px rgba(184, 134, 11, 0.1);
+}
+
+.case-header-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+}
+
+.case-id {
+    color: var(--aionian-fire);
+    font-weight: bold;
+}
+
+.case-date {
+    color: var(--text-muted);
+}
+
+.case-title {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 4px;
+}
+
+.case-author {
+    font-size: 0.8rem;
+    color: var(--copper);
+}
+
+.cabinet-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.case-brief-info h4 {
+    margin-bottom: 5px;
 }
 
 .section-title {
